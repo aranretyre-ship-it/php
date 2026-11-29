@@ -9,13 +9,13 @@
 	<h1>Лабораторная работа №1 — Знакомство с PHP</h1>
 	<nav>
 		<ul>
-			<li><a href="phpinfo.php">phpinfo()</a></li>
-			<li><a href="vars.php">Переменные и типы данных</a></li>
-			<li><a href="if.php">Конструкции if-elseif-else</a></li>
-			<li><a href="switch.php">Конструкция switch</a></li>
-			<li><a href="match.php">Конструкция match</a></li>
-			<li><a href="array.php">Массивы</a></li>
-			<li><a href="constant.php">Константы</a></li>
+			<li><a href="lab1/phpinfo.php">phpinfo()</a></li>
+			<li><a href="lab1/vars.php">Переменные и типы данных</a></li>
+			<li><a href="lab1/if.php">Конструкции if-elseif-else</a></li>
+			<li><a href="lab1/switch.php">Конструкция switch</a></li>
+			<li><a href="lab1/match.php">Конструкция match</a></li>
+			<li><a href="lab1/array.php">Массивы</a></li>
+			<li><a href="lab1/constant.php">Константы</a></li>
 		</ul>
 	</nav>
 </body>
