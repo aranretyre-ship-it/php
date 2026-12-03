@@ -11,11 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	$body = trim(filter_input(INPUT_POST, 'body', FILTER_SANITIZE_SPECIAL_CHARS));
 
 	if ($subject !== '' && $body !== '') {
-		/*
-		Безопасная реализация отправки. Письмо не отправляется реально без разрешения.
-		Чтобы включить отправку, раскомментируйте вызов mail() и настройте SMTP (sendmail/php.ini).
-		Дополнительные заголовки изменяют отправителя на admin@center.ogu.
-		*/
+	
 		$headers = [
 			'From: admin@center.ogu',
 			'MIME-Version: 1.0',
