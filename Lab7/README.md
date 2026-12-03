@@ -60,9 +60,4 @@ php -S localhost:8000
 
 Диаграмма представлена в файле [classes.puml](classes.puml) (PlantUML).
 
-Для визуализации:
-- Установите расширение PlantUML в VS Code, или
-- Используйте сервер PlantUML: https://www.plantuml.com/plantuml/, или
-- Сгенерируйте PNG локально: `java -jar plantuml.jar classes.puml`
 
-> Инструмент генерации PNG в текущей среде не используется, оставлен корректный .puml-файл.
