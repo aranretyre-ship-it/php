@@ -57,8 +57,8 @@ $hour = (int) getdate()['hours'];
 	echo htmlspecialchars($welcome) . '<br>';
 
 	@setlocale(LC_TIME, 'ru_RU.UTF-8', 'ru_RU', 'Russian_Russia.1251');
-	$formatter = new \IntlDateFormatter('ru_RU', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE);
-	echo 'Сегодня ' . $formatter->format(time()) . '<br>';
+$formatter = datefmt_create('ru_RU', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE);
+echo 'Сегодня ' . datefmt_format($formatter, time()) . '<br>';
 
 	echo 'До моего дня рождения осталось ';
 

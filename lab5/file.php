@@ -11,29 +11,39 @@ const GUESTBOOK_FILE = __DIR__ . '/db/guestbook.txt';
 $message = '';
 $messageType = '';
 
+$dir = __DIR__ . '/db';
+if (!is_dir($dir)) {
+    @mkdir($dir, 0755, true);
+}
+
 // Запись записи в файл при отправке формы
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	$fname = trim(strip_tags($_POST['fname'] ?? ''));
-	$lname = trim(strip_tags($_POST['lname'] ?? ''));
+    $fname = trim(strip_tags($_POST['fname'] ?? ''));
+    $lname = trim(strip_tags($_POST['lname'] ?? ''));
 
-	if ($fname !== '' && $lname !== '') {
-		$date = date('Y-m-d H:i:s');
-		$line = $date . ' | ' . htmlspecialchars($fname) . ' ' . htmlspecialchars($lname) . PHP_EOL;
+    if ($fname !== '' && $lname !== '') {
+        $date = date('Y-m-d H:i:s');
+        $line = $date . ' | ' . htmlspecialchars($fname) . ' ' . htmlspecialchars($lname) . PHP_EOL;
 
-		$file = fopen(GUESTBOOK_FILE, 'a');
-		if ($file !== false) {
-			fwrite($file, $line);
-			fclose($file);
-			header('Location: ' . htmlspecialchars($_SERVER['PHP_SELF']));
-			exit;
-		} else {
-			$message = 'Ошибка записи в файл.';
-			$messageType = 'error';
-		}
-	} else {
-		$message = 'Заполните оба поля.';
-		$messageType = 'error';
-	}
+        if (is_writable($dir) || @touch(GUESTBOOK_FILE)) {
+            $file = fopen(GUESTBOOK_FILE, 'a');
+            if ($file !== false) {
+                fwrite($file, $line);
+                fclose($file);
+                $message = 'Запись успешно добавлена.';
+                $messageType = 'ok';
+            } else {
+                $message = 'Ошибка открытия файла для записи.';
+                $messageType = 'error';
+            }
+        } else {
+            $message = 'Нет прав на запись в каталог с данными.';
+            $messageType = 'error';
+        }
+    } else {
+        $message = 'Заполните оба поля.';
+        $messageType = 'error';
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -72,14 +82,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	</form>
 
 	<?php
-	/*
-	Задание 2
-	- Проверьте, существует ли файл с информацией о пользователях
-	- Если файл существует, получите все содержимое файла в виде массива строк
-	  с помощью функции file()
-	- В цикле выведите все строки данного файла с порядковым номером строки
-	- После этого выведите размер файла в байтах.
-	*/
 	if (file_exists(GUESTBOOK_FILE)) {
 		$lines = file(GUESTBOOK_FILE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 		echo '<h2>Записи (' . htmlspecialchars((string) count($lines)) . ')</h2>';

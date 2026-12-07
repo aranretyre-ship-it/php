@@ -4,24 +4,25 @@ declare(strict_types=1);
 /*
 Галерея изображений из каталога upload.
 */
+
 $dir = __DIR__;
 $images = [];
 $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
 if (is_dir($dir)) {
-	$files = scandir($dir);
-	foreach ($files as $file) {
-		if ($file === '.' || $file === '..') {
-			continue;
-		}
-		$path = $dir . DIRECTORY_SEPARATOR . $file;
-		if (is_file($path)) {
-			$ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-			if (in_array($ext, $allowedExtensions, true)) {
-				$images[] = $file;
-			}
-		}
-	}
+    $files = scandir($dir);
+    foreach ($files as $file) {
+        if ($file === '.' || $file === '..') {
+            continue;
+        }
+        $path = $dir . DIRECTORY_SEPARATOR . $file;
+        if (is_file($path)) {
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (in_array($ext, $allowedExtensions, true)) {
+                $images[] = $file;
+            }
+        }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -48,7 +49,9 @@ if (is_dir($dir)) {
 		<?php else: ?>
 			<?php foreach ($images as $image): ?>
 				<figure>
-					<img src="<?= htmlspecialchars($image) ?>" alt="<?= htmlspecialchars($image) ?>" loading="lazy">
+					<a href="<?= htmlspecialchars($image) ?>" target="_blank">
+						<img src="<?= htmlspecialchars($image) ?>" alt="<?= htmlspecialchars($image) ?>" loading="lazy">
+					</a>
 					<figcaption><?= htmlspecialchars($image) ?></figcaption>
 				</figure>
 			<?php endforeach; ?>

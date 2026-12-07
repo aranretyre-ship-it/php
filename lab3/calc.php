@@ -1,11 +1,43 @@
+<?php
+declare(strict_types=1);
+
+$result = null;
+$error = null;
+$num1 = '';
+$num2 = '';
+$operator = '+';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $num1 = trim($_POST['num1'] ?? '');
+    $num2 = trim($_POST['num2'] ?? '');
+    $operator = $_POST['operator'] ?? '+';
+
+    if (!is_numeric($num1) || !is_numeric($num2)) {
+        $error = 'Введите корректные числа.';
+    } elseif (!in_array($operator, ['+', '-', '*', '/'], true)) {
+        $error = 'Неверный оператор.';
+    } else {
+        $n1 = (float) $num1;
+        $n2 = (float) $num2;
+        match ($operator) {
+            '+' => $result = $n1 + $n2,
+            '-' => $result = $n1 - $n2,
+            '*' => $result = $n1 * $n2,
+            '/' => $result = ($n2 === 0.0) ? null : $n1 / $n2,
+        };
+        if ($operator === '/' && $n2 === 0.0) {
+            $error = 'На ноль делить нельзя.';
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор школьника</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор школьника</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
@@ -19,22 +51,33 @@
     <h1>Калькулятор школьника</h1>
     <!-- Заголовок -->
     <!-- Область основного контента -->
-    <form>
+    <form method="post" action="">
       <label>Число 1:</label>
       <br>
-      <input name='num1' type='text'>
+      <input name="num1" type="text" value="<?= htmlspecialchars($num1) ?>">
       <br>
       <label>Оператор: </label>
       <br>
-      <input name='operator' type='text'>
+      <select name="operator">
+        <option value="+" <?= $operator === '+' ? 'selected' : '' ?>>+</option>
+        <option value="-" <?= $operator === '-' ? 'selected' : '' ?>>-</option>
+        <option value="*" <?= $operator === '*' ? 'selected' : '' ?>>*</option>
+        <option value="/" <?= $operator === '/' ? 'selected' : '' ?>>/</option>
+      </select>
       <br>
       <label>Число 2: </label>
       <br>
-      <input name='num2' type='text'>
+      <input name="num2" type="text" value="<?= htmlspecialchars($num2) ?>">
       <br>
       <br>
-      <input type='submit' value='Считать'>
+      <input type="submit" value="Считать">
     </form>
+    <?php if ($error !== null): ?>
+      <p style="color: red;"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
+    <?php if ($result !== null): ?>
+      <p>Результат: <?= htmlspecialchars((string) $result) ?></p>
+    <?php endif; ?>
     <!-- Область основного контента -->
   </section>
   <nav>

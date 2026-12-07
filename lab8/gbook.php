@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /*
-Гостевая книга с использованием MySQL и PDO.
+Гостевая книга с использованием MySQL и mysqli (процедурный стиль).
 
-- Подключение через config.php (PDO, подготовленные запросы).
+- Подключение через config.php (mysqli, подготовленные запросы).
 - Добавление записи (POST).
 - Выборка записей (SELECT, обратный порядок).
 - Удаление записи (GET с подтверждением).
@@ -12,29 +12,40 @@ declare(strict_types=1);
 - Обработка ошибок подключения и запросов.
 */
 
-require_once __DIR__ . '/config.php';
-
-$dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
-$options = [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-];
-
-$pdo = null;
 $connectError = '';
+$pdo = null;
+$mysqli = null;
 
-try {
-    $pdo = new PDO($dsn, DB_USER, DB_PASSWORD, $options);
-} catch (\PDOException $e) {
-    $connectError = $e->getMessage();
+// Пытаемся подключить config.php
+$configLoaded = false;
+$configFile = __DIR__ . '/config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+    $configLoaded = true;
+}
+
+if ($configLoaded) {
+    $dsnHost = DB_HOST ?? 'localhost';
+    $dsnName = DB_NAME ?? 'login_db';
+    $dsnUser = DB_USER ?? '';
+    $dsnPass = DB_PASSWORD ?? '';
+    $dsnCharset = DB_CHARSET ?? 'utf8mb4';
+
+    $mysqli = @mysqli_connect($dsnHost, $dsnUser, $dsnPass, $dsnName);
+    if ($mysqli === false) {
+        $connectError = 'Ошибка подключения к MySQL: ' . htmlspecialchars(mysqli_connect_error());
+    } else {
+        mysqli_set_charset($mysqli, $dsnCharset);
+    }
+} else {
+    $connectError = 'Файл конфигурации config.php не найден. Скопируйте config-sample.php в config.php и укажите параметры подключения к базе данных.';
 }
 
 // Обработка добавления записи
 $addMessage = '';
 $addError = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $mysqli !== null) {
     $name = trim(filter_input(INPUT_POST, 'name', FILTER_SANITIZE_SPECIAL_CHARS));
     $email = trim(filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL));
     $msg = trim(filter_input(INPUT_POST, 'msg', FILTER_SANITIZE_SPECIAL_CHARS));
@@ -44,17 +55,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $addError = 'Укажите корректный адрес электронной почты.';
     } else {
-        try {
-            $stmt = $pdo->prepare('INSERT INTO msgs (name, email, msg) VALUES (:name, :email, :msg)');
-            $stmt->execute([
-                ':name' => $name,
-                ':email' => $email,
-                ':msg' => $msg,
-            ]);
+        $nameSafe = mysqli_real_escape_string($mysqli, $name);
+        $emailSafe = mysqli_real_escape_string($mysqli, $email);
+        $msgSafe = mysqli_real_escape_string($mysqli, $msg);
+
+        $sql = "INSERT INTO msgs (name, email, msg) VALUES ('$nameSafe', '$emailSafe', '$msgSafe')";
+        if (mysqli_query($mysqli, $sql)) {
             header('Location: ' . htmlspecialchars($_SERVER['PHP_SELF']));
             exit;
-        } catch (\PDOException $e) {
-            $addError = 'Ошибка добавления записи: ' . htmlspecialchars($e->getMessage());
+        } else {
+            $addError = 'Ошибка добавления записи: ' . htmlspecialchars(mysqli_error($mysqli));
         }
     }
 }
@@ -63,19 +73,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
 $deleteMessage = '';
 $deleteError = '';
 
-if (isset($_GET['delete']) && $pdo !== null) {
+if (isset($_GET['delete']) && $mysqli !== null) {
     $id = filter_input(INPUT_GET, 'delete', FILTER_VALIDATE_INT);
     if ($id === false || $id === null) {
         $deleteError = 'Неверный идентификатор записи.';
     } else {
-        try {
-            $stmt = $pdo->prepare('DELETE FROM msgs WHERE id = :id');
-            $stmt->execute([':id' => $id]);
+        $idSafe = (int) $id;
+        $sql = "DELETE FROM msgs WHERE id = $idSafe";
+        if (mysqli_query($mysqli, $sql)) {
             $deleteMessage = 'Запись удалена.';
             header('Location: ' . htmlspecialchars($_SERVER['PHP_SELF']));
             exit;
-        } catch (\PDOException $e) {
-            $deleteError = 'Ошибка удаления записи: ' . htmlspecialchars($e->getMessage());
+        } else {
+            $deleteError = 'Ошибка удаления записи: ' . htmlspecialchars(mysqli_error($mysqli));
         }
     }
 }
@@ -85,14 +95,21 @@ $messages = [];
 $total = 0;
 $selectError = '';
 
-if ($pdo !== null) {
-    try {
-        $stmt = $pdo->query('SELECT id, name, email, msg, created_at FROM msgs ORDER BY id DESC');
-        $messages = $stmt->fetchAll();
-        $total = count($messages);
-    } catch (\PDOException $e) {
-        $selectError = 'Ошибка выборки записей: ' . htmlspecialchars($e->getMessage());
+if ($mysqli !== null) {
+    $result = mysqli_query($mysqli, 'SELECT id, name, email, msg, created_at FROM msgs ORDER BY id DESC');
+    if ($result === false) {
+        $selectError = 'Ошибка выборки записей: ' . htmlspecialchars(mysqli_error($mysqli));
+    } else {
+        $total = mysqli_num_rows($result);
+        while ($row = mysqli_fetch_assoc($result)) {
+            $messages[] = $row;
+        }
+        mysqli_free_result($result);
     }
+}
+
+if ($mysqli !== null) {
+    mysqli_close($mysqli);
 }
 ?>
 <!DOCTYPE html>
@@ -124,7 +141,7 @@ if ($pdo !== null) {
 
 	<?php if ($connectError !== ''): ?>
 		<div class="err">
-			<strong>Ошибка подключения к базе данных:</strong> <?= htmlspecialchars($connectError) ?><br>
+			<strong>Ошибка подключения к базе данных:</strong> <?= $connectError ?><br>
 			<small>Настройте config.php и создайте базу данных по create_db.sql.</small>
 		</div>
 	<?php endif; ?>
@@ -142,6 +159,7 @@ if ($pdo !== null) {
 		<div class="msg error"><?= htmlspecialchars($deleteError) ?></div>
 	<?php endif; ?>
 
+	<?php if ($configLoaded && $connectError === ''): ?>
 	<form action="<?= htmlspecialchars($_SERVER['PHP_SELF']) ?>" method="post">
 		<label>Ваше имя: <input type="text" name="name" required></label>
 		<label>Ваш E-mail: <input type="email" name="email" required></label>
@@ -149,6 +167,7 @@ if ($pdo !== null) {
 		<br>
 		<input type="submit" value="Добавить!">
 	</form>
+	<?php endif; ?>
 
 	<?php if ($selectError !== ''): ?>
 		<div class="msg error"><?= htmlspecialchars($selectError) ?></div>

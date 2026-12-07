@@ -58,6 +58,13 @@ php -S localhost:8000
 
 ## Диаграмма классов UML
 
-Диаграмма представлена в файле [classes.puml](classes.puml) (PlantUML).
+Диаграмма классов представлена в файле [classes.puml](classes.puml) (PlantUML).
+Для генерации PNG-изображения используйте PlantUML:
+
+```
+java -jar plantuml.jar classes.puml
+```
+
+Сгенерированное изображение должно сохраняться как `classes.png` и ссылаться из этого README.
 
 
