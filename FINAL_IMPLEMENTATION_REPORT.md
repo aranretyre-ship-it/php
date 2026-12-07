@@ -102,6 +102,7 @@ if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($tmpName)) {
 | /lab4/contact.php | Обратная связь | PHP lint + сервер | GET + POST | Локально | HTTP 200, настраиваемый отправитель | OK |
 | /lab5/file.php | Гостевая книга (файл) | PHP lint + сервер | GET + POST | Локально | HTTP 200, запись сохраняется, редирект после POST | OK |
 | /lab5/upload.php | Загрузка файлов | PHP lint + HTTP POST | POST | Локально | HTTP 200, JPEG загружается, PNG/PHP отклоняются, ошибки понятны | OK |
+| /lab5/contact.php | Обратная связь Lab5 | PHP lint + HTTP POST | GET + POST | Локально | HTTP 200, данные отображаются ниже формы, HTML/JS экранируются | OK |
 | /lab5/upload/ | Галерея | PHP lint + сервер | GET | Локально | HTTP 200, DirectoryIndex index.php, миниатюры со ссылками | OK |
 | /lab6/savepage.inc.php | Служебный файл | Кодовый обзор | — | — | Исключён из навигации, сессия через page1-3 | OK |
 | /lab7/users.php | ООП, визуальное представление | PHP lint + сервер | GET | Локально | HTTP 200, наследование SuperUser→User, деструкторы в HTML | OK |
@@ -158,7 +159,8 @@ Lab7 оставлена без изменений по требованию по
 5. `lab3/inc/top.inc.php` — удалены дублирующие HTML-теги
 6. `lab4/contact.php` — настраиваемый отправитель, честная обработка ошибок
 7. `lab5/file.php` — редирект после POST (из примера 2)
-8. `lab5/upload.php` — исправлен порядок проверок ($tmpName до использования), обработка всех ошибок PHP upload, только JPEG, MIME image/jpeg, max 10 МБ
+8. `lab5/contact.php` — обработка POST, отображение введённых данных ниже формы, htmlspecialchars()+nl2br(), сохранение значений в полях
+9. `lab5/upload.php` — исправлен порядок проверок ($tmpName до использования), обработка всех ошибок PHP upload, только JPEG, MIME image/jpeg, max 10 МБ
 9. `lab5/upload/index.php` — галерея с getimagesize() валидацией (из примера 2)
 10. `lab5/upload/.htaccess` — DirectoryIndex index.php, Options -Indexes, исключение index.php (исправлена 403 галереи)
 11. `lab5/db/.htaccess` — Deny from all (защита данных)
