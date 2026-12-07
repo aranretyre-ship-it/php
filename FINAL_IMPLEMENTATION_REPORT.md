@@ -29,19 +29,42 @@
 
 ---
 
+## Исправление ошибки HTTP 500 в Lab5 upload.php
+
+**Причина:** В переменная `$tmpName` использовалась до присваивания в условии:
+```php
+if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($tmpName)) {
+```
+где `$tmpName = $file['tmp_name']` определялось только внутри блока `else`. Это приводило к HTTP 500 при любой загрузке файла.
+
+**Исправление:** Переписан порядок проверок в `lab5/upload.php`:
+1. `$tmpName` получается из `$file['tmp_name']` сразу после получения `$_FILES`
+2. Сначала проверяется `$file['error']` на соответствие `UPLOAD_ERR_OK`
+3. При ошибке загрузки не вызывается `mime_content_type()` и `is_uploaded_file()` для пустого временного имени
+4. Только после успешной проверки `UPLOAD_ERR_OK` проверяются `$tmpName !== ''` и `is_uploaded_file($tmpName)`
+5. Только затем определяются MIME-тип и расширение
+6. Добавлена понятная обработка всех ошибок загрузки PHP:
+   - `UPLOAD_ERR_INI_SIZE` — размер превышает `upload_max_filesize`
+   - `UPLOAD_ERR_FORM_SIZE` — размер превышает `MAX_FILE_SIZE` в форме
+   - `UPLOAD_ERR_PARTIAL` — файл загружен частично
+   - `UPLOAD_ERR_NO_FILE` — файл не был загружен
+   - `UPLOAD_ERR_NO_TMP_DIR` — отсутствует временная папка
+   - `UPLOAD_ERR_CANT_WRITE` — не удалось записать файл на диск
+   - `UPLOAD_ERR_EXTENSION` — расширение PHP прервало загрузку
+7. Проверяется существование и права записи в каталог `lab5/upload/`
+8. Абсолютные серверные пути не выводятся посетителю
+
+**Результат:** PHP не выдаёт HTTP 500. Корректный JPEG сохраняется, появляется ссылка на просмотр, ошибки отображаются понятными сообщениями.
+
+---
+
 ## Исправление ошибки 403 галереи Lab5
 
-**Причина:** `lab5/upload/.htaccess` содержал `<FilesMatch>` правило, которое блокировало ВСЕ PHP-файлы, включая `index.php` галереи. Apache возвращал 403 Forbidden, так как не мог выполнить `index.php`.
+**Причина:** `lab5/upload/.htaccess` содержал `Options -Indexes` без директивы `DirectoryIndex`. Когда `index.php` существовал, но Apache не знал, что он должен быть индексным файлом каталога, возвращалась ошибка 403 Forbidden.
 
-**Исправление:** Добавлено исключение для `index.php`:
-```
-<Files "index.php">
-    Order allow,deny
-    Allow from all
-</Files>
-```
+**Исправление:** Добавлена директива `DirectoryIndex index.php` в `lab5/upload/.htaccess`.
 
-**Результат:** Галерея `/lab5/upload/` теперь открывается корректно. `Options -Indexes` сохранён (автоматическая индексация каталога отключена). Выполнение пользовательских PHP-скриптов всё ещё заблокировано.
+**Результат:** Галерея `/lab5/upload/` открывается корректно. `Options -Indexes` сохранён. Выполнение пользовательских PHP-скриптов всё ещё заблокировано.
 
 ---
 
@@ -78,8 +101,8 @@
 | /lab3/date.php | Дата и время | PHP lint | GET | Локально | HTTP 200, datefmt_create()+datefmt_format() | OK |
 | /lab4/contact.php | Обратная связь | PHP lint + сервер | GET + POST | Локально | HTTP 200, настраиваемый отправитель | OK |
 | /lab5/file.php | Гостевая книга (файл) | PHP lint + сервер | GET + POST | Локально | HTTP 200, запись сохраняется, редирект после POST | OK |
-| /lab5/upload.php | Загрузка файлов | PHP lint + симуляция | POST | Локально | JPEG проходит валидацию, PNG/PHP отклоняются | OK |
-| /lab5/upload/ | Галерея | PHP lint + сервер | GET | Локально | HTTP 200, миниатюры со ссылками | OK |
+| /lab5/upload.php | Загрузка файлов | PHP lint + HTTP POST | POST | Локально | HTTP 200, JPEG загружается, PNG/PHP отклоняются, ошибки понятны | OK |
+| /lab5/upload/ | Галерея | PHP lint + сервер | GET | Локально | HTTP 200, DirectoryIndex index.php, миниатюры со ссылками | OK |
 | /lab6/savepage.inc.php | Служебный файл | Кодовый обзор | — | — | Исключён из навигации, сессия через page1-3 | OK |
 | /lab7/users.php | ООП, визуальное представление | PHP lint + сервер | GET | Локально | HTTP 200, наследование SuperUser→User, деструкторы в HTML | OK |
 | /lab8/config-sample.php | Шаблон конфигурации | Кодовый обзор | — | — | Файл без HTML, не в навигации | OK |
@@ -135,9 +158,9 @@ Lab7 оставлена без изменений по требованию по
 5. `lab3/inc/top.inc.php` — удалены дублирующие HTML-теги
 6. `lab4/contact.php` — настраиваемый отправитель, честная обработка ошибок
 7. `lab5/file.php` — редирект после POST (из примера 2)
-8. `lab5/upload.php` — только JPEG, is_uploaded_file() проверка, информация о файле
+8. `lab5/upload.php` — исправлен порядок проверок ($tmpName до использования), обработка всех ошибок PHP upload, только JPEG, MIME image/jpeg, max 10 МБ
 9. `lab5/upload/index.php` — галерея с getimagesize() валидацией (из примера 2)
-10. `lab5/upload/.htaccess` — Options -Indexes + исключение index.php (исправлена 403)
+10. `lab5/upload/.htaccess` — DirectoryIndex index.php, Options -Indexes, исключение index.php (исправлена 403 галереи)
 11. `lab5/db/.htaccess` — Deny from all (защита данных)
 12. `lab7/users.php` — визуальное представление ООП (без изменений с предыдущего коммита)
 13. `lab8/config-sample.php` — переименован из config.example.php
