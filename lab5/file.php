@@ -30,8 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($file !== false) {
                 fwrite($file, $line);
                 fclose($file);
-                $message = 'Запись успешно добавлена.';
-                $messageType = 'ok';
+                header('Location: ' . htmlspecialchars($_SERVER['PHP_SELF']));
+                exit;
             } else {
                 $message = 'Ошибка открытия файла для записи.';
                 $messageType = 'error';

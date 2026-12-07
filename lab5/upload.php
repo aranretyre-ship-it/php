@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['fupload'])) {
         'error' => $file['error'],
     ];
 
-    if ($file['error'] !== UPLOAD_ERR_OK) {
+    if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($tmpName)) {
         $message = 'Ошибка загрузки файла (код ошибки: ' . htmlspecialchars((string) $file['error']) . ').';
         $messageType = 'error';
     } else {

@@ -18,7 +18,7 @@ if (is_dir($dir)) {
         $path = $dir . DIRECTORY_SEPARATOR . $file;
         if (is_file($path)) {
             $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-            if (in_array($ext, $allowedExtensions, true)) {
+            if (in_array($ext, $allowedExtensions, true) && @getimagesize($path) !== false) {
                 $images[] = $file;
             }
         }
