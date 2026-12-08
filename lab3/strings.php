@@ -2,70 +2,82 @@
 declare(strict_types=1);
 
 /**
- * Проверяет сложность пароля.
- *
- * Пароль должен содержать минимум одну заглавную латинскую букву,
- * одну строчную и одну цифру, а длина должна быть не меньше 8 символов.
- *
- * @param string $password Пароль для проверки.
- * @return true|null Возвращает true, если пароль сложный, иначе null.
+ * Проверяет сложность пароля: длина не менее 8 символов,
+ * хотя бы одна заглавная и строчная латинская буква и одна цифра.
  */
-function checkPassword(string $password): ?bool
+function checkPassword(string $password): bool
 {
-    $hasUpper = (bool) preg_match('/[A-Z]/', $password);
-    $hasLower = (bool) preg_match('/[a-z]/', $password);
-    $hasDigit = (bool) preg_match('/[0-9]/', $password);
-    $isLong = mb_strlen($password) >= 8;
-
-    return $hasUpper && $hasLower && $hasDigit && $isLong;
+    return strlen($password) >= 8
+        && preg_match('/[A-Z]/', $password) === 1
+        && preg_match('/[a-z]/', $password) === 1
+        && preg_match('/[0-9]/', $password) === 1;
 }
-?>
-<!doctype html>
-<html>
-<head>
-	<meta charset="utf-8">
-	<title>Использование функций обработки строк</title>
-</head>
-<body>
 
-<?php
-/*
-ЗАДАНИЕ 1
-- Создайте строковую переменную $login и присвойте ей значение ' User '
-- Создайте строковую переменную $password и присвойте ей значение 'megaP@ssw0rd'
-- Создайте строковую переменную $name и присвойте ей значение 'иван'
-- Создайте строковую переменную $email и присвойте ей значение 'ivan@petrov.ru'
-- Создайте строковую переменную $code и присвойте ей значение '<?=$login?>'
-*/
+/**
+ * Делает первую букву UTF-8 строки заглавной.
+ * Не требует расширения mbstring.
+ */
+function uppercaseFirstUtf8(string $value): string
+{
+    if ($value === '' || preg_match('/^./us', $value, $match) !== 1) {
+        return $value;
+    }
+
+    $first = $match[0];
+
+    if (function_exists('mb_strtoupper')) {
+        $upper = mb_strtoupper($first, 'UTF-8');
+    } else {
+        $upper = strtr($first, [
+            'а' => 'А', 'б' => 'Б', 'в' => 'В', 'г' => 'Г', 'д' => 'Д',
+            'е' => 'Е', 'ё' => 'Ё', 'ж' => 'Ж', 'з' => 'З', 'и' => 'И',
+            'й' => 'Й', 'к' => 'К', 'л' => 'Л', 'м' => 'М', 'н' => 'Н',
+            'о' => 'О', 'п' => 'П', 'р' => 'Р', 'с' => 'С', 'т' => 'Т',
+            'у' => 'У', 'ф' => 'Ф', 'х' => 'Х', 'ц' => 'Ц', 'ч' => 'Ч',
+            'ш' => 'Ш', 'щ' => 'Щ', 'ъ' => 'Ъ', 'ы' => 'Ы', 'ь' => 'Ь',
+            'э' => 'Э', 'ю' => 'Ю', 'я' => 'Я',
+        ]);
+    }
+
+    return $upper . substr($value, strlen($first));
+}
+
 $login = ' User ';
 $password = 'megaP@ssw0rd';
 $name = 'иван';
 $email = 'ivan@petrov.ru';
 $code = '<?=$login?>';
 
-/*
-ЗАДАНИЕ 2
-- Используя строковые функции, удалите пробельные символы в начале и конце переменной $login, а также сделайте все символы строчными (малыми)
-- Проверьте значение переменной $password на сложность... Оформите полученный код в виде пользовательской функции.
-- Используя строковые функции, сделайте первый символ значения переменной $name прописной (большой)
-- Используя функцию фильтрации переменных проверьте корректность значения $email
-- Используя строковые функции выведите значение переменной $code в браузер в том же виде как она задана в коде
-*/
+// Удаляем пробелы по краям и приводим логин к нижнему регистру.
+$login = strtolower(trim($login));
 
-$login = mb_strtolower(trim($login));
+// Проверяем пароль пользовательской функцией.
+$passwordStatus = checkPassword($password)
+    ? 'пароль соответствует требованиям сложности'
+    : 'пароль не соответствует требованиям сложности';
 
-$passwordOk = checkPassword($password) ? 'пароль сложный' : 'пароль не соответствует требованиям сложности';
+// Делаем первую букву имени заглавной.
+$name = uppercaseFirstUtf8($name);
 
-$name = mb_ucfirst($name);
-
-$emailValid = filter_var($email, FILTER_VALIDATE_EMAIL) ? 'email корректный' : 'email некорректный';
-
-echo '<p>login: ' . htmlspecialchars($login) . '</p>';
-echo '<p>password: ' . htmlspecialchars($passwordOk) . '</p>';
-echo '<p>name: ' . htmlspecialchars($name) . '</p>';
-echo '<p>email: ' . htmlspecialchars($emailValid) . '</p>';
-echo '<p>code: ' . htmlspecialchars($code) . '</p>';
+// Проверяем корректность адреса электронной почты.
+$emailStatus = filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+    ? 'email корректный'
+    : 'email некорректный';
 ?>
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Строковые функции PHP</title>
+</head>
+<body>
+    <h1>Использование функций обработки строк</h1>
+    <p>Логин: <?= htmlspecialchars($login, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+    <p>Проверка пароля: <?= htmlspecialchars($passwordStatus, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+    <p>Имя: <?= htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+    <p>Проверка email: <?= htmlspecialchars($emailStatus, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+    <p>Строка с PHP-кодом: <code><?= htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></code></p>
+    <p><a href="index.php">← К заданиям Lab3</a></p>
 </body>
 </html>
