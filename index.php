@@ -29,18 +29,14 @@
 			<li><a href="lab2/while.php">Цикл while</a></li>
 		</ul>
 	</nav>
-	<h1>Лабораторная работа №3 - Встроенные функции</h1>
+	<h1>Лабораторная работа №3 - Встроенные функции PHP</h1>
 	<nav>
 	    <ul>
-			<li><a href="lab3/about.php">О сайте</a></li>
-			<li><a href="lab3/calc.php">Калькулятор</a></li>
+			<li><a href="lab3/index.php">Все задания Lab3</a></li>
+			<li><a href="lab3/strings.php">Строковые функции</a></li>
+			<li><a href="lab3/date.php">Дата и время</a></li>
 			<li><a href="lab3/constants.php">Константы PHP</a></li>
-			<li><a href="lab3/contact.php">Контакты</a></li>
-			<li><a href="lab3/date.php">Даты и время</a></li>
-			<li><a href="lab3/functions.php">Функции модулей</a></li>
-			<li><a href="lab3/index.php">Главная страница сайта</a></li>
-			<li><a href="lab3/strings.php">Обработка строк</a></li>
-			<li><a href="lab3/table.php">Таблица умножения</a></li>
+			<li><a href="lab3/functions.php">Функции загруженных модулей</a></li>
 		</ul>
 	</nav>
 	<h1>Лабораторная работа №4 - Обработка форм</h1>
