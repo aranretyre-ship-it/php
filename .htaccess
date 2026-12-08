@@ -1,10 +1,9 @@
-# Настройки сервера Apache
+# Общие настройки Apache
 Options -Indexes
 DirectoryIndex index.php
-AddDefaultCharset utf-8
+AddDefaultCharset UTF-8
 
-# Настройки PHP
-php_flag display_errors Off
-php_flag display_startup_errors Off
-php_value error_reporting 32767
-php_value error_log php_errors.log
+# Настройки PHP (display_errors, error_reporting, error_log)
+# задавайте в панели хостинга или в .user.ini.
+# php_flag/php_value здесь не используются: на PHP-FPM они могут
+# вызвать HTTP 500 (внутренняя ошибка сервера).
