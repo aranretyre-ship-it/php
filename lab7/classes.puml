@@ -1,24 +1,21 @@
-@startuml
-skinparam classAttributeIconSize 0
 
-namespace "App\\Classes" {
+@startuml
 
 class User {
-    + name: string
-    + login: string
-    - password: string
-    + __construct(name: string, login: string, password: string)
-    + showInfo(): void
-    + __destruct(): void
+    +name: string
+    +login: string
+    -password: string
+    +__construct(name, login, password)
+    +showInfo(): void
+    +__destruct(): void
 }
 
 class SuperUser {
-    + role: string
-    + __construct(name: string, login: string, password: string, role: string)
-    + showInfo(): void
+    +role: string
+    +__construct(name, login, password, role)
+    +showInfo(): void
 }
 
 User <|-- SuperUser
-}
 
 @enduml
