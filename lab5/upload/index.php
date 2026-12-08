@@ -2,23 +2,25 @@
 declare(strict_types=1);
 
 /*
-Галерея изображений из каталога upload.
-*/
-
-$dir = __DIR__;
+ * Галерея загруженных JPEG-изображений.
+ */
 $images = [];
-$allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+$allowedExtensions = ['jpg', 'jpeg'];
 
-if (is_dir($dir)) {
-    $files = scandir($dir);
-    foreach ($files as $file) {
-        if ($file === '.' || $file === '..') {
-            continue;
-        }
-        $path = $dir . DIRECTORY_SEPARATOR . $file;
-        if (is_file($path)) {
-            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-            if (in_array($ext, $allowedExtensions, true) && @getimagesize($path) !== false) {
+if (is_dir(__DIR__)) {
+    $files = scandir(__DIR__);
+    if ($files !== false) {
+        foreach ($files as $file) {
+            if ($file === '.' || $file === '..') {
+                continue;
+            }
+
+            $path = __DIR__ . DIRECTORY_SEPARATOR . $file;
+            $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+
+            if (is_file($path)
+                && in_array($extension, $allowedExtensions, true)
+                && @getimagesize($path) !== false) {
                 $images[] = $file;
             }
         }
@@ -28,34 +30,37 @@ if (is_dir($dir)) {
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Галерея изображений</title>
-	<style>
-		body { font-family: Arial, sans-serif; padding: 20px; }
-		h1 { text-align: center; }
-		.gallery { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }
-		.gallery figure { margin: 0; border: 1px solid #ccc; padding: 5px; border-radius: 6px; }
-		.gallery img { max-width: 260px; max-height: 200px; display: block; }
-		.gallery figcaption { font-size: 14px; text-align: center; color: #555; }
-		.empty { text-align: center; color: #888; font-size: 18px; }
-	</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея изображений</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { text-align: center; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .gallery figure { margin: 0; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
+        .gallery img { width: 100%; height: 200px; object-fit: contain; display: block; }
+        .gallery figcaption { margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; text-align: center; }
+        .empty { text-align: center; color: #777; }
+    </style>
 </head>
 <body>
-	<h1>Галерея изображений</h1>
-	<div class="gallery">
-		<?php if (empty($images)): ?>
-			<p class="empty">Изображений не найдено.</p>
-		<?php else: ?>
-			<?php foreach ($images as $image): ?>
-				<figure>
-					<a href="<?= htmlspecialchars($image) ?>" target="_blank">
-						<img src="<?= htmlspecialchars($image) ?>" alt="<?= htmlspecialchars($image) ?>" loading="lazy">
-					</a>
-					<figcaption><?= htmlspecialchars($image) ?></figcaption>
-				</figure>
-			<?php endforeach; ?>
-		<?php endif; ?>
-	</div>
+    <h1>Галерея изображений</h1>
+
+    <?php if ($images === []): ?>
+        <p class="empty">Изображений пока нет. Сначала загрузите JPEG-файл.</p>
+    <?php else: ?>
+        <div class="gallery">
+            <?php foreach ($images as $image): ?>
+                <figure>
+                    <a href="<?= rawurlencode($image) ?>" target="_blank" rel="noopener">
+                        <img src="<?= rawurlencode($image) ?>" alt="<?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                    </a>
+                    <figcaption><?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?></figcaption>
+                </figure>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <p><a href="../upload.php">Вернуться к загрузке файла</a></p>
 </body>
 </html>
