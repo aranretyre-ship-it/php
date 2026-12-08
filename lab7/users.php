@@ -108,5 +108,17 @@ $superUser = new SuperUser('Админ Админов', 'admin', 'rootpass', 'ad
     // Уничтожаем объекты явно, чтобы деструкторы сработали внутри HTML-документа
     unset($user1, $user2, $user3, $superUser);
     ?>
+<div class="diagram-link">
+    <h2>Диаграмма классов UML</h2>
+    <p>
+        <a href="https://www.plantuml.com/plantuml/" target="_blank" rel="noopener noreferrer">
+            Открыть PlantUML Server
+        </a>
+    </p>
+    <p>
+        Исходный код диаграммы:
+        <a href="classes.puml" target="_blank">classes.puml</a>
+    </p>
+</div>
 </body>
 </html>
